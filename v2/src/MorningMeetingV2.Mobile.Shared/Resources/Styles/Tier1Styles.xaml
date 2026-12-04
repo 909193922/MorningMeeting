@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Color x:Key="Tier1Primary">#1565C0</Color>
+    <Color x:Key="Tier1PrimaryHeader">#1E4A7A</Color>
+    <Color x:Key="Tier1Surface">#FFFFFF</Color>
+    <Color x:Key="Tier1TextPrimary">#333333</Color>
+    <Color x:Key="Tier1Danger">#C62828</Color>
+
+    <Style x:Key="Tier1PrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource Tier1Primary}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style x:Key="Tier1Page" TargetType="ContentPage">
+        <Setter Property="BackgroundColor" Value="#F5F5F5" />
+    </Style>
+</ResourceDictionary>

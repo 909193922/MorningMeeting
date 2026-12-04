@@ -1,0 +1,162 @@
+<UserControl x:Class="MorningMeetingV2.Desktop.Views.ChartStatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:options="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="14" ShadowDepth="2" Opacity="0.16" Color="#1E4A7A" options:Freeze="True"/>
+        <Style x:Key="FloatCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Tier1.Surface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Tier1.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <DockPanel Margin="8">
+            <Border DockPanel.Dock="Top" Style="{StaticResource FloatCard}">
+                <WrapPanel>
+                    <TextBlock Text="年" VerticalAlignment="Center" Margin="0,0,4,8"/>
+                    <TextBox Width="70" Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,8"/>
+                    <TextBlock Text="月" VerticalAlignment="Center" Margin="0,0,4,8"/>
+                    <ComboBox Width="90" Margin="0,0,12,8"
+                              ItemsSource="{Binding Months}"
+                              SelectedItem="{Binding SelectedMonth}"
+                              DisplayMemberPath="Name"/>
+                    <TextBlock Text="线别组" VerticalAlignment="Center" Margin="0,0,4,8"/>
+                    <ComboBox Width="180" Margin="0,0,12,8"
+                              VerticalAlignment="Center"
+                              IsEditable="True"
+                              IsReadOnly="True"
+                              IsTextSearchEnabled="False"
+                              StaysOpenOnEdit="True"
+                              ItemsSource="{Binding LineGroups.DropDownItems}"
+                              Text="{Binding LineGroups.Summary, Mode=OneWay}"
+                              PreviewMouseLeftButtonDown="FilterCombo_OnPreviewMouseDown"
+                              SelectionChanged="FilterCombo_OnSelectionChanged"
+                              DropDownClosed="FilterCombo_OnDropDownClosed"
+                              LostFocus="FilterCombo_OnLostFocus">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                          Margin="2,1"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="会议类型" VerticalAlignment="Center" Margin="0,0,4,8"/>
+                    <ComboBox Width="220" Margin="0,0,12,8"
+                              VerticalAlignment="Center"
+                              IsEditable="True"
+                              IsReadOnly="True"
+                              IsTextSearchEnabled="False"
+                              StaysOpenOnEdit="True"
+                              ItemsSource="{Binding MeetingTypes.DropDownItems}"
+                              Text="{Binding MeetingTypes.Summary, Mode=OneWay}"
+                              PreviewMouseLeftButtonDown="FilterCombo_OnPreviewMouseDown"
+                              SelectionChanged="FilterCombo_OnSelectionChanged"
+                              DropDownClosed="FilterCombo_OnDropDownClosed"
+                              LostFocus="FilterCombo_OnLostFocus">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                          Margin="2,1"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Content="查询" Command="{Binding QueryCommand}" Style="{StaticResource ButtonPrimary}" Margin="0,0,0,8"/>
+                </WrapPanel>
+            </Border>
+
+            <UniformGrid DockPanel.Dock="Top" Columns="4">
+                <Border Style="{StaticResource FloatCard}" Background="{StaticResource Tier1.PrimaryLight}">
+                    <StackPanel>
+                        <TextBlock Text="目标合计"/>
+                        <TextBlock Text="{Binding TargetTotal}" FontSize="22" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FloatCard}" Background="{StaticResource Tier1.PrimaryLight}">
+                    <StackPanel>
+                        <TextBlock Text="已完成"/>
+                        <TextBlock Text="{Binding CompletedCount}" FontSize="22" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FloatCard}" Background="{StaticResource Tier1.PrimaryLight}">
+                    <StackPanel>
+                        <TextBlock Text="进行中"/>
+                        <TextBlock Text="{Binding InProgressCount}" FontSize="22" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource FloatCard}" Background="{StaticResource Tier1.PrimaryLight}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="完成率"/>
+                        <TextBlock Text="{Binding CompletionRateText}" FontSize="22" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FloatCard}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding TrendTitle}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <lvc:CartesianChart Series="{Binding TrendSeries}"
+                                            XAxes="{Binding TrendXAxes}"
+                                            YAxes="{Binding TrendYAxes}"
+                                            LegendPosition="Top"
+                                            ZoomMode="None"
+                                            TooltipPosition="Top"
+                                            Height="300"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FloatCard}" Margin="0,0,0,12">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="线别组" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <lvc:CartesianChart Series="{Binding LineGroupSeries}"
+                                            XAxes="{Binding LineGroupXAxes}"
+                                            YAxes="{Binding LineGroupYAxes}"
+                                            LegendPosition="Top"
+                                            ZoomMode="None"
+                                            TooltipPosition="Top"
+                                            Height="300"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FloatCard}" Margin="0,0,12,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="会议类型" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <lvc:CartesianChart Series="{Binding MeetingSeries}"
+                                            XAxes="{Binding MeetingXAxes}"
+                                            YAxes="{Binding MeetingYAxes}"
+                                            LegendPosition="Top"
+                                            ZoomMode="None"
+                                            TooltipPosition="Top"
+                                            Height="{Binding MeetingChartHeight}"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource FloatCard}" Margin="0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="模板项目" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <lvc:CartesianChart Series="{Binding ProjectSeries}"
+                                            XAxes="{Binding ProjectXAxes}"
+                                            YAxes="{Binding ProjectYAxes}"
+                                            LegendPosition="Top"
+                                            ZoomMode="None"
+                                            TooltipPosition="Top"
+                                            Height="{Binding ProjectChartHeight}"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+    </ScrollViewer>
+</UserControl>

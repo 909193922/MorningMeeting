@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "Default": "Server=YOUR_SERVER;Database=MorningMeetingV2;User ID=sa;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=True;"
+  }
+}

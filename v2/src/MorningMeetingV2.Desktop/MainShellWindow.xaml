@@ -1,0 +1,83 @@
+<hc:Window x:Class="MorningMeetingV2.Desktop.MainShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:hc="clr-namespace:HandyControl.Controls;assembly=HandyControl"
+        xmlns:conv="clr-namespace:MorningMeetingV2.Desktop.Converters"
+        Title="产线早会管理"
+        Width="1200" Height="760"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Tier1.SurfaceAlt}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Tier1.PrimaryHeader}" Padding="16,10">
+            <DockPanel>
+                <TextBlock Text="产线早会 · 管理端" Foreground="{StaticResource Tier1.TextOnHeader}" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Tier1.TextOnHeader}" VerticalAlignment="Center"
+                           Text="{Binding WelcomeText}"/>
+            </DockPanel>
+        </Border>
+        <Grid>
+            <Grid.Resources>
+                <BooleanToVisibilityConverter x:Key="BoolVis"/>
+            </Grid.Resources>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource Tier1.NavBackground}" Padding="8">
+                <Border.Resources>
+                    <BooleanToVisibilityConverter x:Key="BoolVis"/>
+                    <conv:StringEqualsConverter x:Key="MenuEq"/>
+                </Border.Resources>
+                <StackPanel>
+                    <TextBlock Text="系统管理" FontWeight="SemiBold" Foreground="{StaticResource Tier1.TextPrimary}" Margin="12,8,8,12"/>
+                    <RadioButton Content="基准信息" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenOrgCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=org}"/>
+                    <RadioButton Content="任务目标" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenTargetsCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=targets}"/>
+                    <RadioButton Content="项目编辑" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenProjectsCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=projects}"
+                                 Visibility="{Binding IsAdmin, Converter={StaticResource BoolVis}}"/>
+                    <RadioButton Content="公共模板维护" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenPublicTemplatesCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=public-templates}"
+                                 Visibility="{Binding IsAdmin, Converter={StaticResource BoolVis}}"/>
+                    <RadioButton Content="个人模板维护" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenTemplatesCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=templates}"/>
+                    <RadioButton Content="任务查询" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenTaskQueryCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=tasks}"/>
+                    <RadioButton Content="统计" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenStatsCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=stats}"/>
+                    <RadioButton Content="图表统计" GroupName="ShellNav" Style="{StaticResource Tier1NavItem}"
+                                 Command="{Binding OpenChartStatsCommand}"
+                                 IsChecked="{Binding SelectedMenu, Converter={StaticResource MenuEq}, ConverterParameter=chart-stats}"/>
+                </StackPanel>
+            </Border>
+            <Grid Grid.Column="1" Margin="8">
+                <Border Background="{StaticResource Tier1.Surface}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="{StaticResource Tier1.PrimaryHeader}" Padding="16,10">
+                            <TextBlock Text="{Binding PageTitle}" Foreground="{StaticResource Tier1.TextOnHeader}" FontSize="16" FontWeight="SemiBold"/>
+                        </Border>
+                        <ContentControl Margin="8" Content="{Binding CurrentPage}"
+                                        VerticalContentAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"/>
+                    </DockPanel>
+                </Border>
+                <Border Background="#99FFFFFF" IsHitTestVisible="True"
+                        Visibility="{Binding Busy.IsBusy, Converter={StaticResource BoolVis}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True" Width="160" Height="8" Foreground="#1565C0"/>
+                        <TextBlock Text="加载中" Margin="0,12,0,0" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource Tier1.TextPrimary}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</hc:Window>

@@ -1,0 +1,161 @@
+<UserControl x:Class="MorningMeetingV2.Desktop.Views.TemplatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:MorningMeetingV2.Desktop.Converters"
+             xmlns:local="clr-namespace:MorningMeetingV2.Desktop.Views"
+             VerticalAlignment="Stretch"
+             HorizontalAlignment="Stretch">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolVis"/>
+        <conv:StringNotEmptyToVisibilityConverter x:Key="TextVis"/>
+        <conv:IdIsZeroToVisibilityConverter x:Key="NewRowVis"/>
+        <conv:IdIsZeroToVisibilityConverter x:Key="SavedRowVis" Invert="True"/>
+        <conv:NullableIdToBoolConverter x:Key="HasSource"/>
+    </UserControl.Resources>
+    <Grid Margin="4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="TemplateColumn" Width="*"/>
+            <ColumnDefinition x:Name="TemplateProjectColumn" Width="*"/>
+            <ColumnDefinition x:Name="DetailColumn" Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Margin="0,0,4,0"
+                BorderBrush="{StaticResource Tier1.Border}" BorderThickness="1" Padding="8"
+                Background="{StaticResource Tier1.Surface}">
+            <Grid>
+            <DockPanel x:Name="TemplateBody" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top" Text="模板" FontWeight="SemiBold" Margin="0,0,28,8"/>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button Content="刷新" Command="{Binding LoadTemplatesCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                    <Button Content="新建模板" Command="{Binding AddTemplateCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                    <Button Content="保存模板" Command="{Binding SaveTemplatesCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                    <Button Content="删除选中" Command="{Binding DeleteSelectedTemplateCommand}" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                    <TextBlock Text="预览线别组名" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding PreviewLineGroupName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,4"/>
+                    <Button Content="预览" Command="{Binding PreviewCommand}" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Stretch"/>
+                </StackPanel>
+                <DataGrid x:Name="TemplatesGrid"
+                          ItemsSource="{Binding Templates}"
+                          SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          VerticalAlignment="Stretch">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="名称" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="{Binding Id, Converter={StaticResource SavedRowVis}}"
+                                                 IsReadOnly="{Binding SourcePublicTemplateId, Converter={StaticResource HasSource}}"/>
+                                        <ComboBox ItemsSource="{Binding DataContext.PublicTemplates, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  DisplayMemberPath="Name"
+                                                  SelectedValuePath="Id"
+                                                  Visibility="{Binding Id, Converter={StaticResource NewRowVis}}"
+                                                  SelectedValue="{Binding SourcePublicTemplateId, UpdateSourceTrigger=PropertyChanged}"
+                                                  SelectionChanged="PublicTemplateCombo_OnSelectionChanged"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridCheckBoxColumn Header="启用" Binding="{Binding IsActive}" Width="50"/>
+                        <DataGridTextColumn Header="版本" Binding="{Binding Version}" Width="40"/>
+                        <DataGridTextColumn Header="备注" Binding="{Binding Remark, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+                <Button Content="◀" Width="24" Height="24" Padding="0" MinWidth="0" MinHeight="0"
+                        Style="{x:Null}" FontSize="14"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Click="TemplatePane_OnClick"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Margin="0,0,4,0"
+                BorderBrush="{StaticResource Tier1.Border}" BorderThickness="1" Padding="8"
+                Background="{StaticResource Tier1.Surface}">
+            <Grid>
+            <DockPanel x:Name="TemplateProjectBody" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top" Text="模板项目" FontWeight="SemiBold" Margin="0,0,28,8"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding TemplateProjectCrumb}"
+                           Visibility="{Binding TemplateProjectCrumb, Converter={StaticResource TextVis}}"
+                           Margin="0,0,0,8" TextTrimming="CharacterEllipsis"/>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button Content="新建" Command="{Binding AddTemplateProjectCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                    <Button Content="保存" Command="{Binding SaveTemplateProjectsCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                    <Button Content="删除选中" Command="{Binding DeleteSelectedTemplateProjectCommand}" HorizontalAlignment="Stretch"/>
+                </StackPanel>
+                <DataGrid x:Name="TemplateProjectsGrid"
+                          ItemsSource="{Binding TemplateProjects}"
+                          SelectedItem="{Binding SelectedTemplateProject, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          VerticalAlignment="Stretch"
+                          SelectionChanged="TemplateProjectsGrid_OnSelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="项目" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ComboBox ItemsSource="{Binding DataContext.AllProjects, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"
+                                              IsEnabled="{Binding CanChangeProject}"
+                                              SelectedValue="{Binding ProjectId, UpdateSourceTrigger=PropertyChanged}"
+                                              SelectionChanged="ProjectCombo_OnSelectionChanged"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="排序" Binding="{Binding SortOrder}" Width="45"/>
+                        <DataGridCheckBoxColumn Header="启用" Binding="{Binding IsEnabled}" Width="45"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+                <Button Content="◀" Width="24" Height="24" Padding="0" MinWidth="0" MinHeight="0"
+                        Style="{x:Null}" FontSize="14"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Click="TemplateProjectPane_OnClick"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2"
+                BorderBrush="{StaticResource Tier1.Border}" BorderThickness="1" Padding="8"
+                Background="{StaticResource Tier1.Surface}">
+            <Grid>
+                <DockPanel x:Name="DetailBody" LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding DetailCrumb}"
+                               Visibility="{Binding DetailCrumb, Converter={StaticResource TextVis}}"
+                               Margin="0,0,28,8" TextTrimming="CharacterEllipsis"/>
+                <Grid>
+                <DockPanel LastChildFill="True"
+                           Visibility="{Binding IsTextMode, Converter={StaticResource InvBoolVis}}">
+                    <TextBlock DockPanel.Dock="Top" Text="模板追加图片" FontWeight="SemiBold" Margin="0,0,28,8"/>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button Content="上传" Command="{Binding UploadTemplateImageCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                        <Button Content="保存" Command="{Binding SaveTemplateProjectImagesCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch"/>
+                        <Button Content="删除选中" Command="{Binding DeleteSelectedTemplateImageCommand}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <DataGrid x:Name="TemplateImagesGrid"
+                              ItemsSource="{Binding TemplateProjectImages}"
+                              SelectedItem="{Binding SelectedTemplateProjectImage, Mode=TwoWay}"
+                              IsReadOnly="{Binding IsContentLocked}"
+                              AutoGenerateColumns="False"
+                              VerticalAlignment="Stretch">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="来源" Binding="{Binding Source}" Width="50" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="文件名" Binding="{Binding FileName}" Width="*"/>
+                            <DataGridTextColumn Header="路径" Binding="{Binding RelativePath}" Width="*"/>
+                            <DataGridTextColumn Header="排序" Binding="{Binding SortOrder}" Width="45"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+                <local:HtmlContentEditor x:Name="HtmlEditor"
+                                         Visibility="{Binding IsTextMode, Converter={StaticResource BoolVis}}"/>
+                </Grid>
+                </DockPanel>
+                <Button Content="◀" Width="24" Height="24" Padding="0" MinWidth="0" MinHeight="0"
+                        Style="{x:Null}" FontSize="14"
+                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Click="DetailPane_OnClick"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

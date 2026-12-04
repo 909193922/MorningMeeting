@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MorningMeetingV2.Mobile.Leader.ViewModels"
+             x:Class="MorningMeetingV2.Mobile.Leader.Pages.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Style="{StaticResource Tier1Page}"
+             Title="线长登录">
+    <Grid>
+        <Image Source="morning_meeting_bg.jpg" Aspect="AspectFill" Opacity="0.30" InputTransparent="True"/>
+        <Border WidthRequest="420"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Padding="24"
+                BackgroundColor="White"
+                Stroke="{StaticResource Tier1Primary}"
+                StrokeThickness="1">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="12"/>
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,8" Radius="18" Opacity="0.28"/>
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="12">
+        <Label Text="产线早会 · 线长端" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Tier1PrimaryHeader}" HorizontalTextAlignment="Center"/>
+                <Label Text="服务器地址"/>
+                <Entry Text="{Binding ServerUrl, Mode=TwoWay}"
+                       Keyboard="Url"
+                       Completed="ServerUrl_OnCompleted"
+                       Unfocused="ServerUrl_OnUnfocused"/>
+                <Label Text="工号"/>
+                <Entry Text="{Binding EmployeeNo, Mode=TwoWay}" Keyboard="Default"/>
+                <Label Text="密码"/>
+                <Entry Text="{Binding Password, Mode=TwoWay}" IsPassword="True"/>
+                <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Tier1Danger}" LineBreakMode="WordWrap"/>
+                <ProgressBar Progress="{Binding UpdateProgress}" IsVisible="{Binding IsUpdating}"/>
+                <Label Text="{Binding UpdateStatus}" IsVisible="{Binding IsUpdating}" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"/>
+                <Button Text="{Binding LoginButtonText}" Command="{Binding LoginCommand}" Style="{StaticResource Tier1PrimaryButton}"/>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

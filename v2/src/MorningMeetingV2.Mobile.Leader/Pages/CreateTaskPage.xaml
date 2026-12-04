@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MorningMeetingV2.Mobile.Leader.ViewModels"
+             x:Class="MorningMeetingV2.Mobile.Leader.Pages.CreateTaskPage"
+             x:DataType="vm:CreateTaskViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             Style="{StaticResource Tier1Page}"
+             Title="创建早会任务">
+    <Grid ColumnDefinitions="280,Auto,*" Padding="12" ColumnSpacing="12">
+        <Image Grid.ColumnSpan="3" Margin="-12" Source="morning_meeting_bg.jpg" Aspect="AspectFill" Opacity="0.30" InputTransparent="True"/>
+        <ScrollView Grid.Column="0">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding WelcomeText}" FontAttributes="Bold"/>
+                <Label Text="线别组（必选）" FontAttributes="Bold"/>
+                <Picker ItemsSource="{Binding LineGroups}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedLineGroup, Mode=TwoWay}"
+                        Title="选择线别组"/>
+                <Label Text="任务日期" FontAttributes="Bold"/>
+                <DatePicker Date="{Binding TaskDate, Mode=TwoWay}"/>
+                <Label Text="模板" FontAttributes="Bold"/>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Picker ItemsSource="{Binding Templates}"
+                            ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                            Title="选择模板"
+                            VerticalOptions="Center"/>
+                    <Grid Grid.Column="1"
+                          WidthRequest="44"
+                          HeightRequest="44"
+                          SemanticProperties.Description="刷新模板">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LoadTemplatesCommand}"/>
+                        </Grid.GestureRecognizers>
+                        <Path Fill="#1565C0"
+                              WidthRequest="24"
+                              HeightRequest="24"
+                              Aspect="Uniform"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center"
+                              Data="M17.65,6.35 C16.2,4.9 14.21,4 12,4 C7.58,4 4.01,7.58 4.01,12 C4.01,16.42 7.58,20 12,20 C15.73,20 18.84,17.45 19.73,14 L17.65,14 C16.83,16.33 14.61,18 12,18 C8.69,18 6,15.31 6,12 C6,8.69 8.69,6 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 L20,11 L20,4 L17.65,6.35 Z"/>
+                    </Grid>
+                </Grid>
+                <Button Text="创建并预览" Command="{Binding CreateTaskCommand}" Style="{StaticResource Tier1PrimaryButton}"/>
+                <Button Text="退出" Command="{Binding LogoutCommand}"/>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
+                <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Tier1Danger}"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <BoxView Grid.Column="1" WidthRequest="1" Color="#B0BEC5"/>
+
+        <Grid Grid.Column="2" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="当日任务" FontAttributes="Bold" FontSize="18" VerticalOptions="Center"/>
+                <Grid Grid.Column="1"
+                      WidthRequest="44"
+                      HeightRequest="44"
+                      SemanticProperties.Description="刷新列表">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding RefreshTodayTasksCommand}"/>
+                    </Grid.GestureRecognizers>
+                    <Path Fill="#1565C0"
+                          WidthRequest="24"
+                          HeightRequest="24"
+                          Aspect="Uniform"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          Data="M17.65,6.35 C16.2,4.9 14.21,4 12,4 C7.58,4 4.01,7.58 4.01,12 C4.01,16.42 7.58,20 12,20 C15.73,20 18.84,17.45 19.73,14 L17.65,14 C16.83,16.33 14.61,18 12,18 C8.69,18 6,15.31 6,12 C6,8.69 8.69,6 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 L20,11 L20,4 L17.65,6.35 Z"/>
+                </Grid>
+            </Grid>
+            <ScrollView Grid.Row="1" Margin="0,8,0,0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding TodayTasks}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TodayTaskRow">
+                            <Grid Padding="8" ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout Grid.Column="0">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding TemplateName}" FontAttributes="Bold"/>
+                                        <Label Text="Review" IsVisible="{Binding ShowAsMapped}" TextColor="#1565C0" FontSize="12" VerticalOptions="Center"/>
+                                        <Label Text="{Binding CreatedAtText}" FontSize="12" VerticalOptions="Center" TextColor="#546E7A"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding LineGroupName}" FontSize="12"/>
+                                </VerticalStackLayout>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                                    <Button Text="打开"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenTaskCommand}"
+                                            CommandParameter="{Binding Task}"/>
+                                    <Button Text="删除"
+                                            IsEnabled="{Binding CanDelete}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteTaskCommand}"
+                                            CommandParameter="{Binding Task}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding CanDelete}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="#C62828"/>
+                                                <Setter Property="TextColor" Value="White"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding CanDelete}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="#BDBDBD"/>
+                                                <Setter Property="TextColor" Value="#757575"/>
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

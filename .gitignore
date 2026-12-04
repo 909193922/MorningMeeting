@@ -1,0 +1,20 @@
+bin/
+obj/
+.vs/
+*.user
+**/**/appsettings.Local.json
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+v2/src/MorningMeetingV2.Api/update/wpf/*
+!v2/src/MorningMeetingV2.Api/update/wpf/.gitkeep
+v2/src/MorningMeetingV2.Api/update/app/*
+!v2/src/MorningMeetingV2.Api/update/app/.gitkeep
+node_modules/
+web/
+.DS_Store
+
+# Android release signing (generate via v2/android/generate-signing.ps1)
+v2/android/*.keystore
+v2/android/Android.Signing.Leader.props
+v2/android/Android.Signing.Display.props
+v2/android/signing.local.json

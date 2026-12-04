@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>AnyCPU;ARM64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MorningMeetingV2.Infrastructure\MorningMeetingV2.Infrastructure.csproj" />
+    <ProjectReference Include="..\MorningMeetingV2.Application\MorningMeetingV2.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="update\wpf\**" />
+    <None Remove="update\wpf\**" />
+    <Compile Remove="update\wpf\**" />
+    <EmbeddedResource Remove="update\wpf\**" />
+    <Content Remove="update\app\**" />
+    <None Remove="update\app\**" />
+    <Compile Remove="update\app\**" />
+    <EmbeddedResource Remove="update\app\**" />
+  </ItemGroup>
+
+</Project>

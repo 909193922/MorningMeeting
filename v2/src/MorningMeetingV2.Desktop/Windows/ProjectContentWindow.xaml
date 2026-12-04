@@ -1,0 +1,35 @@
+<hc:Window x:Class="MorningMeetingV2.Desktop.Windows.ProjectContentWindow"
+           xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:hc="clr-namespace:HandyControl.Controls;assembly=HandyControl"
+           xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+           xmlns:conv="clr-namespace:MorningMeetingV2.Desktop.Converters"
+           Title="{Binding Title}"
+           Width="960" Height="640"
+           WindowStartupLocation="CenterOwner"
+           Background="{StaticResource Tier1.Surface}">
+    <hc:Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolVis"/>
+        <conv:UrlToImageConverter x:Key="UrlToImage"/>
+    </hc:Window.Resources>
+    <Grid Margin="8">
+        <wv2:WebView2 x:Name="Browser" Visibility="{Binding IsText, Converter={StaticResource BoolVis}}"/>
+        <Grid Visibility="{Binding IsText, Converter={StaticResource InvBoolVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border BorderBrush="{StaticResource Tier1.Border}" BorderThickness="1" Background="{StaticResource Tier1.SurfaceAlt}">
+                <Image Source="{Binding CurrentImageUrl, Converter={StaticResource UrlToImage}}" Stretch="Uniform"/>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding PageText}" VerticalAlignment="Center" Foreground="#666"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="上一张" Command="{Binding PrevImageCommand}" Margin="0,0,8,0"/>
+                    <Button Content="下一张" Command="{Binding NextImageCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</hc:Window>

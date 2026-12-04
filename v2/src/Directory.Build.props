@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup Condition="$(MSBuildProjectName.Contains('MorningMeetingV2.Mobile'))">
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MorningMeetingV2.Mobile.Leader' Or '$(MSBuildProjectName)' == 'MorningMeetingV2.Mobile.Display'">
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
+  </PropertyGroup>
+</Project>

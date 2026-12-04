@@ -1,0 +1,10 @@
+<!-- Copy to Android.Signing.Display.props via generate-signing.ps1 (gitignored). -->
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)morningmeeting-display.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>display</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>YOUR_KEY_PASSWORD</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>YOUR_STORE_PASSWORD</AndroidSigningStorePass>
+  </PropertyGroup>
+</Project>

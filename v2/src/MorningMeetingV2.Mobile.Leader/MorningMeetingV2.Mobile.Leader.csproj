@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-android</TargetFramework>
+    <ActiveDebugFramework>net10.0-android</ActiveDebugFramework>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>MorningMeetingV2.Mobile.Leader</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPublishable>true</IsPublishable>
+		<Deploy>true</Deploy>
+		<ApplicationTitle>产线早会-线长</ApplicationTitle>
+		<ApplicationId>com.hlmando.morningmeeting.leader</ApplicationId>
+		<ApplicationDisplayVersion>1.0.4</ApplicationDisplayVersion>
+		<ApplicationVersion>4</ApplicationVersion>
+		<Platforms>AnyCPU;ARM64</Platforms>
+    <AndroidLinkMode>None</AndroidLinkMode>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiXaml Include="..\MorningMeetingV2.Mobile.Shared\Resources\Styles\Tier1Styles.xaml">
+			<Link>Resources\Styles\Tier1Styles.xaml</Link>
+		</MauiXaml>
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1565C0" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1565C0" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\MorningMeetingV2.Mobile.Shared\MorningMeetingV2.Mobile.Shared.csproj" />
+		<ProjectReference Include="..\MorningMeetingV2.Application\MorningMeetingV2.Application.csproj" />
+	</ItemGroup>
+
+	<Import Project="..\..\android\Android.Signing.Leader.props" Condition="Exists('..\..\android\Android.Signing.Leader.props')" />
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+</Project>
+

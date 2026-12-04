@@ -1,0 +1,77 @@
+<UserControl x:Class="MorningMeetingV2.Desktop.Views.StatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="8">
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="年" VerticalAlignment="Center" Margin="0,0,4,8"/>
+            <TextBox Width="70" Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,8"/>
+            <TextBlock Text="月" VerticalAlignment="Center" Margin="0,0,4,8"/>
+            <TextBox Width="50" Text="{Binding Month, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,16,8"/>
+
+            <TextBlock Text="线别组" VerticalAlignment="Center" Margin="0,0,4,8"/>
+            <ComboBox Width="180"
+                      Margin="0,0,16,8"
+                      VerticalAlignment="Center"
+                      IsEditable="True"
+                      IsReadOnly="True"
+                      IsTextSearchEnabled="False"
+                      StaysOpenOnEdit="True"
+                      ItemsSource="{Binding LineGroups.DropDownItems}"
+                      Text="{Binding LineGroups.Summary, Mode=OneWay}"
+                      PreviewMouseLeftButtonDown="FilterCombo_OnPreviewMouseDown"
+                      SelectionChanged="FilterCombo_OnSelectionChanged"
+                      DropDownClosed="FilterCombo_OnDropDownClosed"
+                      LostFocus="FilterCombo_OnLostFocus">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Name}"
+                                  IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                  Margin="2,1"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="会议类型" VerticalAlignment="Center" Margin="0,0,4,8"/>
+            <ComboBox Width="220"
+                      Margin="0,0,16,8"
+                      VerticalAlignment="Center"
+                      IsEditable="True"
+                      IsReadOnly="True"
+                      IsTextSearchEnabled="False"
+                      StaysOpenOnEdit="True"
+                      ItemsSource="{Binding MeetingTypes.DropDownItems}"
+                      Text="{Binding MeetingTypes.Summary, Mode=OneWay}"
+                      PreviewMouseLeftButtonDown="FilterCombo_OnPreviewMouseDown"
+                      SelectionChanged="FilterCombo_OnSelectionChanged"
+                      DropDownClosed="FilterCombo_OnDropDownClosed"
+                      LostFocus="FilterCombo_OnLostFocus">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Content="{Binding Name}"
+                                  IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                  Margin="2,1"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <Button Content="查询" Command="{Binding QueryCommand}" Style="{StaticResource ButtonPrimary}" Margin="0,0,0,8"/>
+        </WrapPanel>
+
+        <DataGrid ItemsSource="{Binding Rows}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="线别组名" Binding="{Binding LineGroupName}" Width="*"/>
+                <DataGridTextColumn Header="会议类型名" Binding="{Binding TemplateName}" Width="*"/>
+                <DataGridTextColumn Header="年" Binding="{Binding Year}" Width="70"/>
+                <DataGridTextColumn Header="月" Binding="{Binding Month}" Width="50"/>
+                <DataGridTextColumn Header="目标" Binding="{Binding TargetCount}" Width="70"/>
+                <DataGridTextColumn Header="实际" Binding="{Binding ActualCount}" Width="70"/>
+                <DataGridTextColumn Header="进行中" Binding="{Binding InProgressCount}" Width="80"/>
+                <DataGridTextColumn Header="达成率%" Binding="{Binding AchievementRateText}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

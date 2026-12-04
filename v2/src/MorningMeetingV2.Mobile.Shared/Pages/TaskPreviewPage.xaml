@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MorningMeetingV2.Mobile.Shared.ViewModels"
+             x:Class="MorningMeetingV2.Mobile.Shared.Pages.TaskPreviewPage"
+             x:DataType="vm:TaskPreviewViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="None"
+             Style="{StaticResource Tier1Page}"
+             Title="任务预览">
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <Image Grid.RowSpan="2" Grid.ColumnSpan="2" Source="morning_meeting_bg.jpg" Aspect="AspectFill" Opacity="0.30" InputTransparent="True"/>
+        <Border Grid.Row="0" Grid.ColumnSpan="2" BackgroundColor="{StaticResource Tier1PrimaryHeader}" Padding="8,8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Grid WidthRequest="36" HeightRequest="36">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleProjectRailCommand}"/>
+                    </Grid.GestureRecognizers>
+                    <Path Fill="White" Aspect="Uniform" WidthRequest="22" HeightRequest="22"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          Data="M3,6 H21 V8 H3 Z M3,11 H21 V13 H3 Z M3,16 H21 V18 H3 Z"/>
+                </Grid>
+                <Label Grid.Column="1" Text="{Binding HeaderText}" TextColor="White" FontSize="18" FontAttributes="Bold"
+                       LineBreakMode="TailTruncation" VerticalOptions="Center"/>
+                <Button Grid.Column="2" Text="Review" TextColor="White" BackgroundColor="Transparent"
+                        BorderColor="White" BorderWidth="1" Padding="12,4" VerticalOptions="Center"
+                        Clicked="OnReviewClicked"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="0"
+              IsVisible="{Binding IsProjectRailOpen}"
+              WidthRequest="{Binding ProjectRailWidth}"
+              RowDefinitions="*,Auto"
+              Padding="8,8,0,8"
+              RowSpacing="8">
+            <ScrollView>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding ProjectChoices}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProjectChoiceItem">
+                            <Grid>
+                                <Button Text="{Binding Name}"
+                                        BackgroundColor="{Binding Background}"
+                                        TextColor="White"
+                                        HorizontalOptions="Fill"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectProjectCommand}"
+                                        CommandParameter="{Binding Project}"/>
+                                    <Border BackgroundColor="#C62828"
+                                        Padding="5,1"
+                                        IsVisible="{Binding ShowPageCount}"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="Start"
+                                        StrokeThickness="0">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8"/>
+                                    </Border.StrokeShape>
+                                    <Label Text="{Binding PageCount}" TextColor="White" FontSize="11"/>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <VerticalStackLayout Grid.Row="1" Spacing="8">
+                <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Tier1Danger}"/>
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
+                <Grid HeightRequest="44"
+                      BackgroundColor="#1565C0"
+                      IsVisible="{Binding CanOperate}"
+                      HorizontalOptions="Fill">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CompleteWithPhotoCommand}"/>
+                    </Grid.GestureRecognizers>
+                    <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="6">
+                        <Label Text="完成" TextColor="White" FontSize="16" VerticalOptions="Center"/>
+                        <Path Fill="White"
+                              WidthRequest="20"
+                              HeightRequest="20"
+                              Aspect="Uniform"
+                              VerticalOptions="Center">
+                            <Path.Data>
+                                <PathGeometry FillRule="EvenOdd" Figures="M9,3 L7.17,5 H4 C2.9,5 2,5.9 2,7 V19 C2,20.1 2.9,21 4,21 H20 C21.1,21 22,20.1 22,19 V7 C22,5.9 21.1,5 20,5 H16.83 L15,3 H9 Z M12,18 C9.24,18 7,15.76 7,13 C7,10.24 9.24,8 12,8 C14.76,8 17,10.24 17,13 C17,15.76 14.76,18 12,18 Z"/>
+                            </Path.Data>
+                        </Path>
+                    </HorizontalStackLayout>
+                </Grid>
+                <Button Text="返回"
+                        Command="{Binding BackCommand}"
+                        HorizontalOptions="Fill"/>
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,8,8,8">
+            <Border x:Name="PreviewFrame"
+                    Stroke="{StaticResource Tier1Primary}"
+                    StrokeThickness="1"
+                    BackgroundColor="White">
+                <Grid>
+                    <Image x:Name="PreviewImage"
+                           IsVisible="{Binding IsImageProject}"
+                           Source="{Binding CurrentImageUrl}"
+                           Aspect="AspectFit">
+                        <Image.GestureRecognizers>
+                            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipeNext"/>
+                            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipePrev"/>
+                        </Image.GestureRecognizers>
+                    </Image>
+                    <WebView IsVisible="{Binding IsTextProject}"
+                             Source="{Binding CurrentHtmlSource}"/>
+                </Grid>
+            </Border>
+            <Button Text="◀"
+                    StyleId="OverlayArrow"
+                    Opacity="0.3"
+                    IsVisible="{Binding ShowPrev}"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Center"
+                    Margin="12,0"
+                    FontSize="40"
+                    TextColor="Black"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    Padding="8,0"
+                    Clicked="OnPrevClicked"/>
+            <Button Text="▶"
+                    StyleId="OverlayArrow"
+                    Opacity="0.3"
+                    IsVisible="{Binding ShowNext}"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    Margin="12,0"
+                    FontSize="40"
+                    TextColor="Black"
+                    BackgroundColor="Transparent"
+                    BorderWidth="0"
+                    Padding="8,0"
+                    Clicked="OnNextClicked"/>
+            <Grid HorizontalOptions="End"
+                  VerticalOptions="Start"
+                  Margin="0,8,8,0"
+                  WidthRequest="44"
+                  HeightRequest="44"
+                  Opacity="0.3"
+                  IsVisible="{Binding IsImageProject}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFullScreenTapped"/>
+                </Grid.GestureRecognizers>
+                <Path Fill="Black"
+                      WidthRequest="32"
+                      HeightRequest="32"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Data="M7,14 L5,14 L5,19 L10,19 L10,17 L7,17 Z M5,10 L7,10 L7,7 L10,7 L10,5 L5,5 Z M17,17 L14,17 L14,19 L19,19 L19,14 L17,14 Z M14,5 L14,7 L17,7 L17,10 L19,10 L19,5 Z"/>
+            </Grid>
+        </Grid>
+        <Grid x:Name="FullScreenLayer"
+              Grid.RowSpan="2"
+              Grid.ColumnSpan="2"
+              BackgroundColor="Black"
+              IsVisible="False"
+              ZIndex="10">
+            <Image x:Name="FullScreenImage"
+                   Source="{Binding CurrentImageUrl}"
+                   Aspect="AspectFit"
+                   BackgroundColor="Black">
+                <Image.GestureRecognizers>
+                    <PinchGestureRecognizer PinchUpdated="OnFullScreenPinchUpdated"/>
+                </Image.GestureRecognizers>
+            </Image>
+            <Grid HorizontalOptions="End"
+                  VerticalOptions="Start"
+                  Margin="8"
+                  WidthRequest="44"
+                  HeightRequest="44"
+                  ZIndex="1">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFullScreenCloseTapped"/>
+                </Grid.GestureRecognizers>
+                <Path Fill="#FF1741"
+                      WidthRequest="32"
+                      HeightRequest="32"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      Data="M19,6.41 L17.59,5 L12,10.59 L6.41,5 L5,6.41 L10.59,12 L5,17.59 L6.41,19 L12,13.41 L17.59,19 L19,17.59 L13.41,12 Z"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
