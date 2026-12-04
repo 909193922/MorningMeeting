@@ -15,7 +15,7 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
         var typeface = SKTypeface.FromFamilyName("Microsoft YaHei") ?? SKTypeface.Default;
-        LiveCharts.Configure(config => config.AddSkiaSharp().HasGlobalSKTypeface(typeface));
+        LiveCharts.Configure(config => config.AddSkiaSharp().HasGlobalSKTypeface(typeface));  //为何？
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         var config = new ConfigurationBuilder()
